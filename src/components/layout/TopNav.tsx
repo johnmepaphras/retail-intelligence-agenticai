@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
-import { Search, Sun, Moon, Bell, ChevronDown } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Search, Sun, Moon, Bell, ChevronDown, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface TopNavProps {
@@ -9,7 +10,9 @@ interface TopNavProps {
 
 const TopNav = ({ onToggleSidebar }: TopNavProps) => {
   const { theme, toggleTheme } = useTheme();
+  const { currentPersona, logout } = useAuth();
   const [searchFocused, setSearchFocused] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border bg-card flex items-center px-4 gap-4">
@@ -29,6 +32,14 @@ const TopNav = ({ onToggleSidebar }: TopNavProps) => {
             <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Retail Intelligence</p>
           </div>
         </div>
+
+        {/* Scope Pill */}
+        {currentPersona && (
+          <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 ml-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-accent" />
+            <span className="text-[11px] font-semibold text-primary">{currentPersona.scopeLabel}</span>
+          </div>
+        )}
       </div>
 
       {/* Center: Search */}
@@ -56,7 +67,6 @@ const TopNav = ({ onToggleSidebar }: TopNavProps) => {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-2 min-w-[160px] justify-end">
-        {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
           className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -69,23 +79,59 @@ const TopNav = ({ onToggleSidebar }: TopNavProps) => {
           )}
         </button>
 
-        {/* Notifications */}
         <button className="relative p-2 rounded-lg hover:bg-muted transition-colors">
           <Bell className="h-4 w-4 text-muted-foreground" />
           <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-danger animate-pulse-glow" />
         </button>
 
-        {/* User Avatar */}
-        <button className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted transition-colors">
-          <div className="w-7 h-7 rounded-full perceiva-gradient flex items-center justify-center">
-            <span className="text-xs font-semibold text-white">SM</span>
-          </div>
-          <div className="hidden lg:block text-left">
-            <p className="text-xs font-medium text-foreground leading-none">Store Manager</p>
-            <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Supreme Mobiles</p>
-          </div>
-          <ChevronDown className="h-3 w-3 text-muted-foreground hidden lg:block" />
-        </button>
+        {/* User Avatar + Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setUserMenuOpen(!userMenuOpen)}
+            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted transition-colors"
+          >
+            <div className="w-7 h-7 rounded-full perceiva-gradient flex items-center justify-center">
+              <span className="text-xs font-semibold text-white">
+                {currentPersona?.initials || "SM"}
+              </span>
+            </div>
+            <div className="hidden lg:block text-left">
+              <p className="text-xs font-medium text-foreground leading-none">
+                {currentPersona?.role || "Store Manager"}
+              </p>
+              <p className="text-[10px] text-muted-foreground leading-none mt-0.5">
+                {currentPersona?.name || "Supreme Mobiles"}
+              </p>
+            </div>
+            <ChevronDown className={`h-3 w-3 text-muted-foreground hidden lg:block transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          {userMenuOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="absolute right-0 top-full mt-1 z-50 w-48 rounded-lg border border-border bg-card shadow-lg py-1"
+              >
+                <div className="px-3 py-2 border-b border-border">
+                  <p className="text-xs font-medium text-foreground">{currentPersona?.name}</p>
+                  <p className="text-[10px] text-muted-foreground">{currentPersona?.roleLabel}</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs text-danger hover:bg-muted transition-colors"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign out
+                </button>
+              </motion.div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
