@@ -2,95 +2,98 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --font-sans: 'Inter', system-ui, sans-serif;
 
+    /* Perceiva Brand */
+    --primary: 214 59% 26%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 179 79% 27%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Semantic */
+    --warning: 33 100% 44%;
+    --warning-foreground: 0 0% 100%;
+    --danger: 6 63% 46%;
+    --danger-foreground: 0 0% 100%;
+    --success: 149 64% 29%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 6 63% 46%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Surfaces */
+    --background: 214 50% 97%;
+    --foreground: 240 28% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
+    --card-foreground: 240 28% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 240 28% 14%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
+    /* UI Elements */
+    --secondary: 214 30% 93%;
+    --secondary-foreground: 214 59% 26%;
+    --muted: 214 25% 92%;
+    --muted-foreground: 214 15% 46%;
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 179 79% 27%;
     --radius: 0.5rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* Layout */
+    --topnav-height: 64px;
+    --sidebar-width: 240px;
+    --sidebar-collapsed: 64px;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Sidebar */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 28% 14%;
+    --sidebar-primary: 214 59% 26%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 179 79% 27%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 214 20% 88%;
+    --sidebar-ring: 179 79% 27%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --primary: 214 59% 40%;
+    --primary-foreground: 217 45% 93%;
+    --accent: 179 60% 38%;
+    --accent-foreground: 0 0% 100%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --warning: 33 100% 50%;
+    --warning-foreground: 0 0% 100%;
+    --danger: 6 63% 52%;
+    --danger-foreground: 0 0% 100%;
+    --success: 149 55% 40%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 6 63% 52%;
+    --destructive-foreground: 0 0% 100%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --background: 210 43% 10%;
+    --foreground: 217 45% 93%;
+    --card: 214 36% 16%;
+    --card-foreground: 217 45% 93%;
+    --popover: 214 36% 16%;
+    --popover-foreground: 217 45% 93%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 214 30% 20%;
+    --secondary-foreground: 217 45% 93%;
+    --muted: 214 25% 18%;
+    --muted-foreground: 214 15% 60%;
+    --border: 214 25% 22%;
+    --input: 214 25% 22%;
+    --ring: 179 60% 38%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 214 36% 12%;
+    --sidebar-foreground: 217 45% 93%;
+    --sidebar-primary: 214 59% 40%;
+    --sidebar-primary-foreground: 217 45% 93%;
+    --sidebar-accent: 179 60% 38%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 214 25% 22%;
+    --sidebar-ring: 179 60% 38%;
   }
 }
 
@@ -98,8 +101,62 @@ All colors MUST be HSL.
   * {
     @apply border-border;
   }
-
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: var(--font-sans);
+  }
+}
+
+@layer utilities {
+  /* Perceiva custom utilities */
+  .perceiva-gradient {
+    background: linear-gradient(135deg, hsl(214 59% 26%), hsl(179 79% 27%));
+  }
+  .perceiva-gradient-dark {
+    background: linear-gradient(135deg, hsl(214 36% 16%), hsl(210 43% 10%));
+  }
+  .metric-value {
+    @apply text-2xl font-bold tracking-tight;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-label {
+    @apply text-xs font-medium uppercase tracking-wider text-muted-foreground;
+  }
+  .kpi-trend-up {
+    @apply text-success;
+  }
+  .kpi-trend-down {
+    @apply text-danger;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted)) transparent;
+  }
+  .text-success {
+    color: hsl(var(--success));
+  }
+  .text-warning {
+    color: hsl(var(--warning));
+  }
+  .text-danger {
+    color: hsl(var(--danger));
+  }
+  .bg-success {
+    background-color: hsl(var(--success));
+  }
+  .bg-warning {
+    background-color: hsl(var(--warning));
+  }
+  .bg-danger {
+    background-color: hsl(var(--danger));
+  }
+  .bg-success\/10 {
+    background-color: hsl(var(--success) / 0.1);
+  }
+  .bg-warning\/10 {
+    background-color: hsl(var(--warning) / 0.1);
+  }
+  .bg-danger\/10 {
+    background-color: hsl(var(--danger) / 0.1);
   }
 }
