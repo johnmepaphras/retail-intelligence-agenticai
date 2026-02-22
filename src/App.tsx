@@ -9,6 +9,7 @@ import MainLayout from "@/components/layout/MainLayout";
 import RoleConfirmation from "@/components/auth/RoleConfirmation";
 import Login from "./pages/Login";
 import Index from "./pages/Index";
+import SalesAnalytics from "./pages/SalesAnalytics";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,16 @@ const AppRoutes = () => (
           <ProtectedRoute>
             <MainLayout>
               <Index />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/sales"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <SalesAnalytics />
             </MainLayout>
           </ProtectedRoute>
         }
