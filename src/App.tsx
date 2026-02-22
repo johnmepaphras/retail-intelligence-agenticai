@@ -10,6 +10,13 @@ import RoleConfirmation from "@/components/auth/RoleConfirmation";
 import Login from "./pages/Login";
 import Index from "./pages/Index";
 import SalesAnalytics from "./pages/SalesAnalytics";
+import Inventory from "./pages/Inventory";
+import StockOptimisation from "./pages/StockOptimisation";
+import Targets from "./pages/Targets";
+import TargetAchievementDashboard from "./pages/TargetAchievementDashboard";
+import PerceivaAI from "./pages/PerceivaAI";
+import Alerts from "./pages/Alerts";
+import WhatsAppDelivery from "./pages/WhatsAppDelivery";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -54,6 +61,76 @@ const AppRoutes = () => (
           <ProtectedRoute>
             <MainLayout>
               <SalesAnalytics />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/inventory"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Inventory />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/stock-optimisation"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <StockOptimisation />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/targets"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Targets />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/target-achievement"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <TargetAchievementDashboard />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ai-insights"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <PerceivaAI />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/alerts"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Alerts />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/whatsapp-delivery"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <WhatsAppDelivery />
             </MainLayout>
           </ProtectedRoute>
         }

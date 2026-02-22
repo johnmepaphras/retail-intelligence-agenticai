@@ -10,6 +10,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  Bell,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -25,7 +26,9 @@ const navItems = [
   { title: "Inventory", url: "/inventory", icon: Package },
   { title: "Stock Optimisation", url: "/stock-optimisation", icon: Repeat2 },
   { title: "Targets", url: "/targets", icon: Target },
+  { title: "Target vs Achieved", url: "/target-achievement", icon: Target },
   { title: "AI Insights", url: "/ai-insights", icon: BrainCircuit },
+  { title: "Alerts", url: "/alerts", icon: Bell },
   { title: "Reports", url: "/reports", icon: FileBarChart },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
