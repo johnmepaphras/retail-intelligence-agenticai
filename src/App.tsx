@@ -17,6 +17,7 @@ import TargetAchievementDashboard from "./pages/TargetAchievementDashboard";
 import PerceivaAI from "./pages/PerceivaAI";
 import Alerts from "./pages/Alerts";
 import WhatsAppDelivery from "./pages/WhatsAppDelivery";
+import Reports from "./pages/Reports";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -131,6 +132,16 @@ const AppRoutes = () => (
           <ProtectedRoute>
             <MainLayout>
               <WhatsAppDelivery />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reports"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Reports />
             </MainLayout>
           </ProtectedRoute>
         }
