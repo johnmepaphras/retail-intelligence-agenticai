@@ -19,6 +19,7 @@ import Alerts from "./pages/Alerts";
 import WhatsAppDelivery from "./pages/WhatsAppDelivery";
 import Reports from "./pages/Reports";
 import NotFound from "./pages/NotFound";
+import Settings from "./pages/Settings";
 
 const queryClient = new QueryClient();
 
@@ -142,6 +143,16 @@ const AppRoutes = () => (
           <ProtectedRoute>
             <MainLayout>
               <Reports />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Settings />
             </MainLayout>
           </ProtectedRoute>
         }
