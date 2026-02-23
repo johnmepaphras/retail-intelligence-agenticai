@@ -1,4 +1,4 @@
-import { User, Users, Building2, Database, Bell, MessageSquare, Palette, ScrollText } from "lucide-react";
+import { User, Users, Building2, Database, Bell, MessageSquare, Palette, ScrollText, SwitchCamera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type SettingsSection =
@@ -9,7 +9,8 @@ export type SettingsSection =
   | "alerts"
   | "whatsapp"
   | "appearance"
-  | "audit";
+  | "audit"
+  | "demo-switch";
 
 interface SettingsSidebarProps {
   active: SettingsSection;
@@ -25,6 +26,7 @@ const sections: { id: SettingsSection; label: string; icon: React.ElementType }[
   { id: "whatsapp", label: "WhatsApp Setup", icon: MessageSquare },
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "audit", label: "Audit Log", icon: ScrollText },
+  { id: "demo-switch", label: "Switch Persona", icon: SwitchCamera },
 ];
 
 const SettingsSidebar = ({ active, onChange }: SettingsSidebarProps) => {

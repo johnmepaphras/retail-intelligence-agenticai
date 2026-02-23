@@ -8,6 +8,7 @@ import AlertConfigSection from "@/components/settings/AlertConfigSection";
 import WhatsAppSetupSection from "@/components/settings/WhatsAppSetupSection";
 import AppearanceSection from "@/components/settings/AppearanceSection";
 import AuditLogSection from "@/components/settings/AuditLogSection";
+import DemoSwitchSection from "@/components/settings/DemoSwitchSection";
 
 const sectionComponents: Record<SettingsSection, React.FC> = {
   profile: MyProfileSection,
@@ -18,6 +19,7 @@ const sectionComponents: Record<SettingsSection, React.FC> = {
   whatsapp: WhatsAppSetupSection,
   appearance: AppearanceSection,
   audit: AuditLogSection,
+  "demo-switch": DemoSwitchSection,
 };
 
 const Settings = () => {
