@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Mic, Send, Bot, Database, Search, TrendingUp, BarChart2, AlertTriangle, Calculator, FileText, CheckCircle2, ChevronDown, ChevronUp, LineChart, CheckCircle, Info, Sparkles } from "lucide-react";
+import { Mic, Send, Bot, Database, Search, TrendingUp, BarChart2, AlertTriangle, Calculator, FileText, CheckCircle2, ChevronDown, ChevronUp, LineChart, CheckCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   BarChart,
@@ -58,21 +58,21 @@ const formatCompact = (val: number) => {
 
 const SubagentCard = ({ title, subtitle, icon: Icon, isActive, isDone }: any) => {
   return (
-    <div className={`relative flex flex-col items-center justify-center p-4 rounded-2xl border transition-all duration-500 min-h-[140px]
+    <div className={`relative flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300 min-h-[90px]
       ${isActive || isDone 
-        ? 'bg-[#0A1628] border-[#1D4ED8] shadow-[0_0_15px_rgba(29,78,216,0.3)]' 
-        : 'bg-[#050A15] border-[#1F2937] opacity-60'}`}
+        ? 'bg-accent/5 border-accent shadow-sm' 
+        : 'bg-muted/30 border-border opacity-60'}`}
     >
-      <div className={`p-4 rounded-full mb-3 border ${isActive || isDone ? 'border-[#3B82F6] bg-[#1D4ED8]/20' : 'border-[#374151] bg-[#111827]'}`}>
-        <Icon className={`w-6 h-6 ${isActive || isDone ? 'text-[#60A5FA]' : 'text-gray-500'} ${isActive && !isDone ? 'animate-pulse' : ''}`} />
+      <div className={`p-2 rounded-full mb-1.5 border ${isActive || isDone ? 'border-accent bg-accent/10' : 'border-border bg-muted'}`}>
+        <Icon className={`w-4 h-4 ${isActive || isDone ? 'text-accent' : 'text-muted-foreground'} ${isActive && !isDone ? 'animate-pulse' : ''}`} />
       </div>
       {(isActive || isDone) && (
-        <div className="absolute top-3 right-3">
-          <CheckCircle2 className="w-5 h-5 text-[#10B981]" />
+        <div className="absolute top-2 right-2">
+          <CheckCircle2 className="w-3.5 h-3.5 text-success" />
         </div>
       )}
-      <div className={`font-bold text-sm ${isActive || isDone ? 'text-white' : 'text-gray-400'}`}>{title}</div>
-      <div className={`text-xs mt-1 ${isActive || isDone ? 'text-[#60A5FA]' : 'text-gray-500'}`}>{subtitle}</div>
+      <div className={`font-semibold text-[11px] ${isActive || isDone ? 'text-foreground' : 'text-muted-foreground'}`}>{title}</div>
+      <div className={`text-[9px] mt-0.5 ${isActive || isDone ? 'text-accent' : 'text-muted-foreground'}`}>{subtitle}</div>
     </div>
   );
 };
@@ -80,26 +80,26 @@ const SubagentCard = ({ title, subtitle, icon: Icon, isActive, isDone }: any) =>
 const StepAccordion = ({ title, time, isOpen, onToggle, children, isDone, isActive }: any) => {
   if (!isActive && !isDone) return null;
   return (
-    <div className={`rounded-xl border mb-3 overflow-hidden transition-all duration-300 ${isDone ? 'border-[#1E3A8A] bg-[#0A1628]' : 'border-[#3B82F6] bg-[#0A1628]/80 shadow-[0_0_10px_rgba(59,130,246,0.2)]'}`}>
+    <div className={`rounded-xl border mb-2 overflow-hidden transition-all duration-300 ${isDone ? 'border-border bg-card' : 'border-accent bg-accent/5 shadow-sm'}`}>
       <button 
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 focus:outline-none"
+        className="w-full flex items-center justify-between p-3 focus:outline-none"
       >
         <div className="flex items-center gap-3">
           {isDone ? (
-            <CheckCircle2 className="w-5 h-5 text-[#10B981]" />
+            <CheckCircle2 className="w-4 h-4 text-success" />
           ) : (
-            <div className="w-5 h-5 rounded-full border-2 border-[#3B82F6] border-t-transparent animate-spin" />
+            <div className="w-4 h-4 rounded-full border-2 border-accent border-t-transparent animate-spin" />
           )}
-          <span className={`font-semibold text-sm ${isDone ? 'text-white' : 'text-[#60A5FA]'}`}>{title}</span>
+          <span className={`font-medium text-xs ${isDone ? 'text-foreground' : 'text-accent'}`}>{title}</span>
         </div>
         <div className="flex items-center gap-3">
-          {time && <span className="text-xs text-gray-400 font-mono">{time}s</span>}
-          {isOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+          {time && <span className="text-[10px] text-muted-foreground font-mono">{time}s</span>}
+          {isOpen ? <ChevronUp className="w-3 h-3 text-muted-foreground" /> : <ChevronDown className="w-3 h-3 text-muted-foreground" />}
         </div>
       </button>
       {isOpen && children && (
-        <div className="px-12 pb-4 text-sm text-gray-300">
+        <div className="px-10 pb-3 text-xs text-muted-foreground">
           {children}
         </div>
       )}
@@ -112,7 +112,7 @@ const ConversationArea = () => {
   const [messages, setMessages] = useState<Message[]>([{
     id: "init",
     role: 'assistant',
-    text: "Welcome to the Agent Swarm Protocol terminal. Enter a query to initialize the analytical subagents.",
+    text: "Welcome to Perceiva AI Insights. Enter a query about your store performance, and I'll generate actionable analysis.",
     loadingState: 'done'
   }]);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -238,56 +238,62 @@ const ConversationArea = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#020617] text-gray-200 overflow-hidden font-sans">
+    <div className="flex-1 flex flex-col h-full bg-[#F4F7FB] dark:bg-[#0F1923] overflow-hidden">
       {/* Top Banner */}
-      <div className="bg-[#0A1628] border-b border-[#1E3A8A] px-6 py-3 flex items-center justify-between shadow-sm z-10">
-        <div className="text-sm font-bold text-[#60A5FA] flex items-center gap-2 tracking-wide">
-          <Bot className="w-5 h-5 text-[#3B82F6]" />
-          AGENT SWARM PROTOCOL INTERFACE
+      <div className="bg-accent/10 border-b border-accent/20 px-6 py-3 flex items-center justify-between shadow-sm z-10">
+        <div className="text-sm font-medium text-accent flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+          Responding as: Store Manager — AI Insight System
+        </div>
+        <div className="text-xs text-muted-foreground font-medium">
+          Data as of: {new Date().toLocaleTimeString()}
         </div>
       </div>
 
       {/* Conversation Thread */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
         {messages.map((msg) => (
           <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'user' ? (
-              <div className="bg-[#1D4ED8] text-white rounded-2xl rounded-tr-sm px-5 py-3.5 max-w-[80%] shadow-lg shadow-blue-900/20">
-                <p className="text-[15px] leading-relaxed whitespace-pre-wrap font-medium">
+              <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm px-5 py-3.5 max-w-[80%] shadow-sm">
+                <p className="text-[15px] leading-relaxed whitespace-pre-wrap">
                   {msg.text}
                 </p>
               </div>
             ) : (
-              <div className="w-full max-w-[100%] space-y-6">
+              <div className="bg-card border border-border border-l-4 border-l-accent rounded-2xl rounded-tl-sm px-6 py-5 w-full max-w-[95%] shadow-sm space-y-4 transition-all duration-300">
+                <div className="flex items-center gap-2 text-accent font-bold text-sm mb-2">
+                  <Sparkles className="w-4 h-4" />
+                  Perceiva AI 
+                  <span className="text-muted-foreground font-normal text-xs ml-1">
+                    · {msg.loadingState === 'done' ? 'Completed' : 'Thinking...'}
+                  </span>
+                </div>
                 
                 {msg.text && (
-                  <div className="bg-[#0A1628] border border-[#1E3A8A] rounded-2xl rounded-tl-sm px-6 py-5 shadow-sm inline-block">
-                    <p className="text-[15px] text-gray-300 leading-relaxed">
-                      {msg.text}
-                    </p>
-                  </div>
+                  <p className="text-[15px] text-foreground leading-relaxed">
+                    {msg.text}
+                  </p>
                 )}
 
-                {/* Agent Swarm Protocol Loader (Screenshot 1) */}
+                {/* Agent Swarm Protocol Loader (Screenshot 1 style adapted) */}
                 {msg.loadingState !== 'done' && !msg.text && (
-                  <div className="flex flex-col items-center py-10 animate-fade-in">
-                    <div className="bg-white text-black p-3 rounded-2xl mb-6">
-                      <Bot className="w-8 h-8" />
-                    </div>
-                    <div className="text-xs tracking-widest text-gray-400 font-bold mb-2">
+                  <div className="flex flex-col animate-fade-in my-4 p-4 rounded-xl border border-border bg-muted/20">
+                    <div className="text-xs tracking-widest text-muted-foreground font-bold mb-1 flex items-center gap-2">
+                      <Bot className="w-3.5 h-3.5" />
                       AGENT SWARM PROTOCOL
                     </div>
-                    <div className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#3B82F6] animate-pulse"></span>
+                    <div className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
                       Initializing subagent capabilities...
                     </div>
-                    <div className="flex gap-2 mb-12">
+                    <div className="flex gap-1.5 mb-6">
                       {[1, 2, 3, 4, 5, 6].map((i) => (
-                        <div key={i} className={`h-1.5 w-8 rounded-full ${i <= (msg.loadingState === 'initializing' ? 1 : msg.loadingState === 'analyzing' ? 2 : msg.loadingState === 'generating' ? 3 : msg.loadingState === 'validating' ? 4 : 5) ? 'bg-[#10B981]' : 'bg-[#1E3A8A]'}`}></div>
+                        <div key={i} className={`h-1 w-6 rounded-full ${i <= (msg.loadingState === 'initializing' ? 1 : msg.loadingState === 'analyzing' ? 2 : msg.loadingState === 'generating' ? 3 : msg.loadingState === 'validating' ? 4 : 5) ? 'bg-success' : 'bg-muted-foreground/30'}`}></div>
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 w-full max-w-6xl">
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 w-full">
                       <SubagentCard title="POS" subtitle="Sales Retriever" icon={Database} isActive={msg.loadingState === 'initializing' || msg.loadingState === 'analyzing'} isDone={msg.analyseQuery} />
                       <SubagentCard title="Stock" subtitle="Inventory Scout" icon={Search} isActive={msg.loadingState === 'analyzing' || msg.loadingState === 'generating'} isDone={msg.generateSql} />
                       <SubagentCard title="Trend" subtitle="Trend Analyst" icon={TrendingUp} isActive={msg.loadingState === 'generating'} isDone={msg.generateSql} />
@@ -299,88 +305,88 @@ const ConversationArea = () => {
                   </div>
                 )}
 
-                {/* Step-by-Step Accordion (Screenshot 2) */}
+                {/* Step-by-Step Accordion (Screenshot 2 style adapted) */}
                 {msg.loadingState !== 'done' && !msg.text && (
-                  <div className="max-w-4xl mx-auto space-y-2 mt-8">
+                  <div className="w-full space-y-1.5">
                     <StepAccordion title="Step 1 - Initializing analysis protocols..." time={msg.timers?.analyzing} isOpen={openSteps['step1']} onToggle={() => toggleStep('step1')} isActive={msg.loadingState === 'initializing' || msg.loadingState === 'analyzing'} isDone={!!msg.analyseQuery}>
                        {msg.analyseQuery && (
-                         <div className="space-y-2 mt-2">
-                           <div className="flex items-start gap-2"><span className="text-gray-500">→</span> Analyzing query scenario: <span className="text-[#60A5FA]">{msg.analyseQuery.scenario}</span></div>
-                           <div className="flex items-start gap-2"><span className="text-gray-500">→</span> Plan generated: <br/><span className="text-gray-400 mt-1 block">{msg.analyseQuery.plan}</span></div>
+                         <div className="space-y-1.5 mt-1">
+                           <div className="flex items-start gap-2"><span className="text-muted-foreground">→</span> Analyzing query scenario: <span className="text-accent font-medium">{msg.analyseQuery.scenario}</span></div>
+                           <div className="flex items-start gap-2"><span className="text-muted-foreground">→</span> Plan generated: <br/><span className="text-muted-foreground mt-0.5 block">{msg.analyseQuery.plan}</span></div>
                          </div>
                        )}
                     </StepAccordion>
                     
                     <StepAccordion title="Step 2 - Generated SQL query for analysis" time={msg.timers?.generating} isOpen={openSteps['step2']} onToggle={() => toggleStep('step2')} isActive={msg.loadingState === 'generating'} isDone={!!msg.generateSql}>
                       {msg.generateSql && (
-                        <pre className="mt-2 p-3 bg-[#020617] rounded-lg border border-[#1E3A8A] text-[#60A5FA] font-mono text-xs overflow-x-auto">
+                        <pre className="mt-1 p-2 bg-muted/50 rounded-lg border border-border text-accent font-mono text-[10px] overflow-x-auto">
                           {msg.generateSql.sql_query}
                         </pre>
                       )}
                     </StepAccordion>
 
                     <StepAccordion title="Step 3 - SQL query validated successfully" time={msg.timers?.validating} isOpen={openSteps['step3']} onToggle={() => toggleStep('step3')} isActive={msg.loadingState === 'validating'} isDone={!!msg.validateSql}>
-                      <div className="text-[#10B981] mt-2 flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4" /> No syntax errors or schema violations detected.
+                      <div className="text-success mt-1 flex items-center gap-2">
+                        <CheckCircle className="w-3.5 h-3.5" /> No syntax errors or schema violations detected.
                       </div>
                     </StepAccordion>
 
                     <StepAccordion title="Step 4 - Executed SQL query. Retrieved results." time={msg.timers?.executing} isOpen={openSteps['step4']} onToggle={() => toggleStep('step4')} isActive={msg.loadingState === 'executing'} isDone={!!msg.executeSql}>
-                      <div className="mt-2">Rows returned and parsed successfully. Proceeding to insight generation.</div>
+                      <div className="mt-1">Rows returned and parsed successfully. Proceeding to insight generation.</div>
                     </StepAccordion>
 
                     <StepAccordion title="Step 5 - Generated interpretation and recommendations" time={msg.timers?.interpreting} isOpen={openSteps['step5']} onToggle={() => toggleStep('step5')} isActive={msg.loadingState === 'interpreting'} isDone={!!msg.interpretRecommend}>
-                       <div className="mt-2">Analysis complete. Building final reporting UI.</div>
+                       <div className="mt-1">Analysis complete. Building final reporting UI.</div>
                     </StepAccordion>
                   </div>
                 )}
 
-                {/* Final Results UI (Screenshot 3 & 4) */}
+                {/* Final Results UI (Screenshot 3 & 4 style adapted) */}
                 {msg.loadingState === 'done' && !msg.text && msg.executeSql && msg.interpretRecommend && (
-                  <div className="animate-fade-in-up w-full max-w-5xl">
+                  <div className="animate-fade-in-up w-full mt-4">
                     {/* Tabs */}
-                    <div className="flex border-b border-[#1E3A8A] mb-6 gap-6">
+                    <div className="flex border-b border-border mb-5 gap-6">
                       <button 
                         onClick={() => setActiveTab('f1')}
-                        className={`pb-3 text-sm font-bold flex items-center gap-2 transition-colors ${activeTab === 'f1' ? 'text-[#60A5FA] border-b-2 border-[#3B82F6]' : 'text-gray-400 hover:text-gray-200'}`}
+                        className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 transition-colors ${activeTab === 'f1' ? 'text-accent border-b-2 border-accent' : 'text-muted-foreground hover:text-foreground'}`}
                       >
-                        <div className={`w-2 h-2 rounded-full ${activeTab === 'f1' ? 'bg-[#3B82F6]' : 'bg-transparent'}`}></div>
+                        <div className={`w-1.5 h-1.5 rounded-full ${activeTab === 'f1' ? 'bg-accent' : 'bg-transparent'}`}></div>
                         Finding 1
                       </button>
                       <button 
                         onClick={() => setActiveTab('f2')}
-                        className={`pb-3 text-sm font-bold flex items-center gap-2 transition-colors ${activeTab === 'f2' ? 'text-[#60A5FA] border-b-2 border-[#3B82F6]' : 'text-gray-400 hover:text-gray-200'}`}
+                        className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 transition-colors ${activeTab === 'f2' ? 'text-accent border-b-2 border-accent' : 'text-muted-foreground hover:text-foreground'}`}
                       >
-                         <div className={`w-2 h-2 rounded-full ${activeTab === 'f2' ? 'bg-[#3B82F6]' : 'bg-transparent'}`}></div>
+                         <div className={`w-1.5 h-1.5 rounded-full ${activeTab === 'f2' ? 'bg-accent' : 'bg-transparent'}`}></div>
                         Finding 2
                       </button>
                     </div>
 
                     {/* Content Area */}
                     {activeTab === 'f1' && (
-                      <div className="space-y-6">
+                      <div className="space-y-4">
                         {/* Data Table Panel */}
-                        <div className="bg-[#0A1628] border border-[#1E3A8A] rounded-2xl p-6">
-                          <div className="flex items-center gap-3 mb-6">
-                            <div className="bg-[#1D4ED8] text-white text-xs font-bold px-2 py-1 rounded">F1</div>
-                            <h3 className="text-lg font-bold text-white">Query Results Data</h3>
-                            <span className="text-[10px] bg-[#1E3A8A] text-[#60A5FA] px-2 py-0.5 rounded-full font-bold ml-4">INFORMATIONAL</span>
+                        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+                          <div className="flex items-center gap-2.5 mb-4">
+                            <div className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">F1</div>
+                            <h3 className="text-sm font-bold text-foreground">Query Results Data</h3>
+                            <span className="text-[9px] bg-accent/10 text-accent px-1.5 py-0.5 rounded-full font-bold ml-2 border border-accent/20">INFORMATIONAL</span>
                           </div>
                           
-                          <div className="overflow-x-auto rounded-xl border border-[#1E3A8A]">
-                            <table className="w-full text-sm text-left">
-                              <thead className="text-xs text-[#60A5FA] uppercase bg-[#050A15]/50 border-b border-[#1E3A8A]">
+                          <div className="overflow-x-auto rounded-lg border border-border">
+                            <table className="w-full text-[13px] text-left">
+                              <thead className="text-[11px] text-accent uppercase bg-muted/50 border-b border-border">
                                 <tr>
                                   {parseMarkdownTable(msg.executeSql.sql_result).headers.map((h, i) => (
-                                    <th key={i} className="px-6 py-4">{h.replace(/_/g, ' ')}</th>
+                                    <th key={i} className="px-4 py-3 font-semibold">{h.replace(/_/g, ' ')}</th>
                                   ))}
                                 </tr>
                               </thead>
                               <tbody>
                                 {parseMarkdownTable(msg.executeSql.sql_result).rows.map((row: any, i: number) => (
-                                  <tr key={i} className="border-b border-[#1E3A8A]/50 hover:bg-[#1E3A8A]/20">
+                                  <tr key={i} className="border-b border-border/50 hover:bg-muted/30">
                                     {parseMarkdownTable(msg.executeSql.sql_result).headers.map((h, j) => (
-                                      <td key={j} className={`px-6 py-4 ${j === 0 ? 'font-bold text-white' : 'text-gray-300'}`}>
+                                      <td key={j} className={`px-4 py-3 ${j === 0 ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
                                         {j > 0 && typeof row[h] === 'number' ? formatCurrency(row[h]) : row[h]}
                                       </td>
                                     ))}
@@ -392,42 +398,42 @@ const ConversationArea = () => {
                         </div>
 
                         {/* Visualization Panel */}
-                        <div className="bg-[#0A1628] border border-[#1E3A8A] rounded-2xl p-6">
-                          <div className="flex items-center gap-2 mb-8">
-                            <div className="bg-[#1E3A8A] p-1.5 rounded text-[#60A5FA]">
-                              <LineChart className="w-4 h-4" />
+                        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+                          <div className="flex items-center gap-2 mb-6">
+                            <div className="bg-accent/10 p-1 rounded text-accent">
+                              <LineChart className="w-3.5 h-3.5" />
                             </div>
-                            <h3 className="text-lg font-bold text-[#60A5FA]">Data Visualization</h3>
+                            <h3 className="text-sm font-bold text-accent">Data Visualization</h3>
                           </div>
                           
-                          <div className="h-[300px] w-full">
+                          <div className="h-[250px] w-full">
                             <ResponsiveContainer width="100%" height="100%">
                               <BarChart
                                 data={parseMarkdownTable(msg.executeSql.sql_result).rows}
-                                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                                margin={{ top: 10, right: 30, left: 0, bottom: 5 }}
                               >
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#1E3A8A" />
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                                 <XAxis 
                                   dataKey={parseMarkdownTable(msg.executeSql.sql_result).headers[0]} 
-                                  stroke="#6B7280" 
-                                  tick={{fill: '#9CA3AF'}}
-                                  axisLine={{stroke: '#1E3A8A'}}
+                                  stroke="hsl(var(--muted-foreground))" 
+                                  tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}}
+                                  axisLine={{stroke: 'hsl(var(--border))'}}
                                 />
                                 <YAxis 
-                                  stroke="#6B7280" 
-                                  tick={{fill: '#9CA3AF'}}
+                                  stroke="hsl(var(--muted-foreground))" 
+                                  tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}}
                                   axisLine={false}
                                   tickLine={false}
                                   tickFormatter={(val) => formatCompact(val)}
                                 />
                                 <RechartsTooltip 
-                                  cursor={{fill: '#1E3A8A', opacity: 0.4}}
-                                  contentStyle={{backgroundColor: '#0A1628', borderColor: '#3B82F6', color: '#fff'}}
-                                  itemStyle={{color: '#60A5FA'}}
+                                  cursor={{fill: 'hsl(var(--muted))', opacity: 0.4}}
+                                  contentStyle={{backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: '8px', fontSize: '13px'}}
+                                  itemStyle={{color: 'hsl(var(--accent))'}}
                                 />
                                 <Bar 
                                   dataKey={parseMarkdownTable(msg.executeSql.sql_result).headers[3] || 'Profit_Drop'} 
-                                  fill="#3B82F6" 
+                                  fill="hsl(var(--accent))" 
                                   radius={[4, 4, 0, 0]} 
                                 />
                               </BarChart>
@@ -438,32 +444,32 @@ const ConversationArea = () => {
                     )}
 
                     {activeTab === 'f2' && (
-                      <div className="bg-[#0A1628] border border-[#1E3A8A] border-l-[6px] border-l-[#EAB308] rounded-2xl p-6 shadow-[0_0_20px_rgba(234,179,8,0.05)]">
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className="bg-[#422006] text-[#EAB308] text-xs font-bold px-2 py-1 rounded border border-[#713F12]">F2</div>
-                          <h3 className="text-xl font-bold text-white">Retail Analysis Findings</h3>
+                      <div className="bg-card border border-border border-l-[4px] border-l-warning rounded-xl p-5 shadow-sm">
+                        <div className="flex items-center gap-2.5 mb-3">
+                          <div className="bg-warning/20 text-warning-foreground text-[10px] font-bold px-1.5 py-0.5 rounded border border-warning/30">F2</div>
+                          <h3 className="text-sm font-bold text-foreground">Retail Analysis Findings</h3>
                         </div>
                         
-                        <div className="flex items-center gap-4 mb-6">
+                        <div className="flex items-center gap-3 mb-5">
                            <div className="flex gap-1">
-                             <div className="w-6 h-2 rounded-full bg-[#EAB308]"></div>
-                             <div className="w-6 h-2 rounded-full bg-[#EAB308]/30"></div>
-                             <div className="w-6 h-2 rounded-full bg-[#EAB308]/30"></div>
+                             <div className="w-4 h-1.5 rounded-full bg-warning"></div>
+                             <div className="w-4 h-1.5 rounded-full bg-warning/30"></div>
+                             <div className="w-4 h-1.5 rounded-full bg-warning/30"></div>
                            </div>
-                           <span className="text-[10px] bg-[#422006] text-[#EAB308] px-2 py-0.5 rounded-full font-bold">MEDIUM</span>
-                           <span className="text-xs text-gray-400">Under Review</span>
+                           <span className="text-[9px] bg-warning/10 text-warning px-1.5 py-0.5 rounded-full font-bold border border-warning/20">MEDIUM</span>
+                           <span className="text-[11px] text-muted-foreground font-medium">Under Review</span>
                         </div>
 
-                        <p className="text-gray-300 leading-relaxed mb-8 text-[15px]">
+                        <p className="text-foreground/90 leading-relaxed mb-6 text-[14px]">
                           {msg.interpretRecommend.summary}
                         </p>
 
-                        <div className="flex items-center gap-2 mb-6">
-                          <CheckCircle className="w-5 h-5 text-[#10B981]" />
-                          <h4 className="font-bold text-white text-lg">Recommended Actions</h4>
+                        <div className="flex items-center gap-2 mb-4">
+                          <CheckCircle className="w-4 h-4 text-success" />
+                          <h4 className="font-bold text-foreground text-sm">Recommended Actions</h4>
                         </div>
 
-                        <div className="space-y-4">
+                        <div className="space-y-3">
                           {msg.interpretRecommend.actions.split('\n').map((action: string, i: number) => {
                             if (!action.trim()) return null;
                             const isNumbered = /^\d+\./.test(action.trim());
@@ -471,13 +477,13 @@ const ConversationArea = () => {
                             const num = isNumbered ? action.match(/^\d+/)?.[0] : (i + 1).toString();
                             
                             return (
-                              <div key={i} className="flex gap-4 bg-[#050A15] border border-[#1E3A8A]/50 p-5 rounded-xl">
+                              <div key={i} className="flex gap-3 bg-muted/30 border border-border p-4 rounded-xl">
                                 <div className="shrink-0 mt-0.5">
-                                  <div className="w-7 h-7 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(29,78,216,0.5)]">
+                                  <div className="w-6 h-6 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-[11px] border border-accent/20">
                                     {num}
                                   </div>
                                 </div>
-                                <div className="text-gray-300 leading-relaxed text-[15px]">
+                                <div className="text-foreground/90 leading-relaxed text-[13px]">
                                   {text}
                                 </div>
                               </div>
@@ -496,10 +502,10 @@ const ConversationArea = () => {
       </div>
 
       {/* Input Bar */}
-      <div className="p-4 bg-[#0A1628] border-t border-[#1E3A8A] z-10">
+      <div className="p-4 bg-card border-t border-border shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)] z-10">
         <div className="max-w-4xl mx-auto relative">
-          <div className="relative flex items-center bg-[#020617] border border-[#1E3A8A] rounded-xl shadow-[0_0_15px_rgba(30,58,138,0.2)] overflow-hidden focus-within:ring-2 focus-within:ring-[#3B82F6] focus-within:border-[#3B82F6] transition-all">
-            <button className="p-4 text-gray-500 hover:text-[#60A5FA] transition-colors shrink-0">
+          <div className="relative flex items-center bg-background border border-input rounded-xl shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-accent focus-within:border-accent transition-all">
+            <button className="p-4 text-muted-foreground hover:text-accent transition-colors shrink-0">
               <Mic className="w-5 h-5" />
             </button>
             <input
@@ -508,20 +514,20 @@ const ConversationArea = () => {
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isStreaming}
-              placeholder={isStreaming ? "Swarm protocol active..." : "Initialize new analysis query..."}
-              className="flex-1 py-4 px-2 bg-transparent text-[15px] outline-none text-white placeholder:text-gray-600 disabled:opacity-50"
+              placeholder={isStreaming ? "Perceiva is thinking..." : "Ask Perceiva anything about your store..."}
+              className="flex-1 py-4 px-2 bg-transparent text-[15px] outline-none text-foreground placeholder:text-muted-foreground disabled:opacity-50"
             />
             <button 
               onClick={handleSendMessage}
               disabled={isStreaming || !inputText.trim()}
-              className="p-4 m-1 bg-[#3B82F6] text-white rounded-lg hover:bg-[#2563EB] transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_10px_rgba(59,130,246,0.5)]"
+              className="p-4 m-1 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90 transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send className="w-5 h-5" />
             </button>
           </div>
-          <p className="text-center text-xs text-gray-500 mt-3 font-medium flex items-center justify-center gap-1.5">
-            <Sparkles className="w-3 h-3 text-[#3B82F6]" />
-            Agent Swarm Protocol active. Live diagnostic capabilities online.
+          <p className="text-center text-xs text-muted-foreground mt-3 font-medium flex items-center justify-center gap-1.5">
+            <Sparkles className="w-3 h-3 text-accent" />
+            Perceiva AI uses your live store data. Answers are explainable and auditable.
           </p>
         </div>
       </div>
