@@ -3,12 +3,13 @@ import { Sparkles, MessageSquare, Clock, ChevronDown, ChevronRight, Settings, Pa
 import { motion, AnimatePresence } from "framer-motion";
 
 const suggestedQuestions = [
+  "List the top 3 stores with maximum profit drop for the fiscal year 2024-2025",
+  "List of top 3 mobile phone brands in the top 3 stores with maximum profit this fiscal year 2024-2025",
   "Which stores are below 70% target this month?",
   "Show me ageing stock over 60 days in Coimbatore",
   "Why did Samsung sales drop last week?",
   "Which models should I transfer from Tirupur?",
   "Project my month-end achievement at current pace",
-  "Which store has the highest finance attachment rate?",
 ];
 
 const history = [
@@ -37,9 +38,10 @@ const history = [
 interface LeftPanelProps {
   collapsed: boolean;
   onToggle: () => void;
+  onSelectSuggestedQuery: (q: string) => void;
 }
 
-const LeftPanel = ({ collapsed, onToggle }: LeftPanelProps) => {
+const LeftPanel = ({ collapsed, onToggle, onSelectSuggestedQuery }: LeftPanelProps) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -98,6 +100,7 @@ const LeftPanel = ({ collapsed, onToggle }: LeftPanelProps) => {
                   {suggestedQuestions.map((q, i) => (
                     <button
                       key={i}
+                      onClick={() => onSelectSuggestedQuery(q)}
                       className="text-xs font-medium text-foreground bg-muted/50 hover:bg-accent/10 hover:text-accent border border-border/50 hover:border-accent/20 px-3 py-2 rounded-full transition-colors text-left"
                     >
                       "{q}"

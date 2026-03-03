@@ -36,8 +36,10 @@ const parseMarkdownTable = (md: string) => {
     const rowObj: any = {};
     headers.forEach((h, i) => {
       let val = cells[i];
-      let num = Number(val);
-      rowObj[h] = isNaN(num) ? val : num;
+      // Clean commas and currency symbols for numeric parsing
+      let cleanVal = val.replace(/[,₹\s]/g, '');
+      let num = Number(cleanVal);
+      rowObj[h] = (cleanVal !== '' && !isNaN(num)) ? num : val;
     });
     return rowObj;
   });
@@ -54,6 +56,36 @@ const formatCompact = (val: number) => {
   if (val >= 1000000) return (val / 1000000).toFixed(1) + 'M';
   if (val >= 1000) return (val / 1000).toFixed(1) + 'k';
   return val.toString();
+};
+
+const getCachedResponse = (query: string) => {
+  try {
+    const normalized = query.toLowerCase().trim();
+    const cacheKey = `retail-analysis-${normalized}`;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      const { timestamp, data } = JSON.parse(cached);
+      // Cache valid for 1 minute as requested ("load it in 1 min")
+      if (Date.now() - timestamp < 60000) {
+        return data;
+      }
+    }
+  } catch (e) {
+    console.error("Cache read error", e);
+  }
+  return null;
+};
+
+const setCachedResponse = (query: string, data: any) => {
+  try {
+    const cacheKey = `retail-analysis-${query.toLowerCase().trim()}`;
+    localStorage.setItem(cacheKey, JSON.stringify({
+      timestamp: Date.now(),
+      data
+    }));
+  } catch (e) {
+    console.error("Cache write error", e);
+  }
 };
 
 const SubagentCard = ({ title, subtitle, icon: Icon, isActive, isDone }: any) => {
@@ -107,7 +139,7 @@ const StepAccordion = ({ title, time, isOpen, onToggle, children, isDone, isActi
   );
 };
 
-const ConversationArea = () => {
+const ConversationArea = ({ externalQuery, onQueryHandled }: { externalQuery?: string | null, onQueryHandled?: () => void }) => {
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([{
     id: "init",
@@ -118,8 +150,6 @@ const ConversationArea = () => {
   const [isStreaming, setIsStreaming] = useState(false);
   const [activeTab, setActiveTab] = useState<'f1' | 'f2'>('f1');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // For step accordions inside messages
   const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
 
   const toggleStep = (stepId: string) => {
@@ -134,11 +164,16 @@ const ConversationArea = () => {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = async () => {
-    if (!inputText.trim() || isStreaming) return;
+  const handleSendMessage = async (overrideText?: string) => {
+    const queryToSend = overrideText || inputText;
+    if (!queryToSend.trim() || isStreaming) return;
 
-    const userMessage: Message = { id: Date.now().toString(), role: 'user', text: inputText };
+    const normalizedQuery = queryToSend.trim();
+    const userMessage: Message = { id: Date.now().toString(), role: 'user', text: normalizedQuery };
     const assistantMessageId = (Date.now() + 1).toString();
+    
+    const cachedData = getCachedResponse(normalizedQuery);
+
     const assistantMessage: Message = { 
       id: assistantMessageId, 
       role: 'assistant', 
@@ -147,21 +182,34 @@ const ConversationArea = () => {
     };
 
     setMessages(prev => [...prev, userMessage, assistantMessage]);
-    setInputText("");
+    if (!overrideText) setInputText("");
     setIsStreaming(true);
+
+    if (cachedData) {
+      setTimeout(() => {
+        const finalState: Message = {
+          ...assistantMessage,
+          ...cachedData,
+          loadingState: 'done' as const
+        };
+        setMessages(prev => prev.map(msg => msg.id === assistantMessageId ? finalState : msg));
+        setActiveTab('f1');
+        setIsStreaming(false);
+      }, 500);
+      return;
+    }
 
     const startTime = Date.now();
     let lastStepTime = startTime;
 
     try {
-      // Simulate subagent init delay
       await new Promise(r => setTimeout(r, 1500));
       
       const threadId = Math.random().toString(36).substring(7);
       const response = await fetch("https://fin-api.nomospro.in/analyze-retail", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: userMessage.text, thread_id: threadId }),
+        body: JSON.stringify({ query: normalizedQuery, thread_id: threadId }),
       });
 
       if (!response.body) throw new Error("No response body");
@@ -212,7 +260,7 @@ const ConversationArea = () => {
                 updateState({ executeSql: dataObj.execute_sql, loadingState: 'executing' });
               } else if (dataObj.interpret_recommend) {
                 updateState({ interpretRecommend: dataObj.interpret_recommend, loadingState: 'done' });
-                setActiveTab('f1'); // Switch to results view by default
+                setActiveTab('f1');
               }
             } catch (e) {
               console.error("Error parsing JSON chunk", e, dataStr);
@@ -222,6 +270,15 @@ const ConversationArea = () => {
       }
       
       setMessages(prev => prev.map(msg => msg.id === assistantMessageId ? { ...msg, loadingState: 'done' } : msg));
+      
+      setCachedResponse(normalizedQuery, {
+        analyseQuery: currentAssistantState.analyseQuery,
+        generateSql: currentAssistantState.generateSql,
+        validateSql: currentAssistantState.validateSql,
+        executeSql: currentAssistantState.executeSql,
+        interpretRecommend: currentAssistantState.interpretRecommend,
+        timers: currentAssistantState.timers
+      });
     } catch (error) {
       console.error("Error fetching streaming data:", error);
       setMessages(prev => prev.map(msg => msg.id === assistantMessageId ? { ...msg, text: "Error connecting to Agent Swarm.", loadingState: 'done' } : msg));
@@ -229,6 +286,19 @@ const ConversationArea = () => {
       setIsStreaming(false);
     }
   };
+
+  useEffect(() => {
+    if (externalQuery && !isStreaming) {
+      setInputText(externalQuery);
+    }
+  }, [externalQuery, isStreaming]);
+
+  useEffect(() => {
+    if (externalQuery && inputText === externalQuery && !isStreaming) {
+      handleSendMessage();
+      onQueryHandled?.();
+    }
+  }, [inputText, externalQuery, isStreaming, onQueryHandled]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -239,7 +309,6 @@ const ConversationArea = () => {
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#F4F7FB] dark:bg-[#0F1923] overflow-hidden">
-      {/* Top Banner */}
       <div className="bg-accent/10 border-b border-accent/20 px-6 py-3 flex items-center justify-between shadow-sm z-10">
         <div className="text-sm font-medium text-accent flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
@@ -250,7 +319,6 @@ const ConversationArea = () => {
         </div>
       </div>
 
-      {/* Conversation Thread */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
         {messages.map((msg) => (
           <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -276,7 +344,6 @@ const ConversationArea = () => {
                   </p>
                 )}
 
-                {/* Agent Swarm Protocol Loader (Screenshot 1 style adapted) */}
                 {msg.loadingState !== 'done' && !msg.text && (
                   <div className="flex flex-col animate-fade-in my-4 p-4 rounded-xl border border-border bg-muted/20">
                     <div className="text-xs tracking-widest text-muted-foreground font-bold mb-1 flex items-center gap-2">
@@ -305,7 +372,6 @@ const ConversationArea = () => {
                   </div>
                 )}
 
-                {/* Step-by-Step Accordion (Screenshot 2 style adapted) */}
                 {msg.loadingState !== 'done' && !msg.text && (
                   <div className="w-full space-y-1.5">
                     <StepAccordion title="Step 1 - Initializing analysis protocols..." time={msg.timers?.analyzing} isOpen={openSteps['step1']} onToggle={() => toggleStep('step1')} isActive={msg.loadingState === 'initializing' || msg.loadingState === 'analyzing'} isDone={!!msg.analyseQuery}>
@@ -341,10 +407,8 @@ const ConversationArea = () => {
                   </div>
                 )}
 
-                {/* Final Results UI (Screenshot 3 & 4 style adapted) */}
                 {msg.loadingState === 'done' && !msg.text && msg.executeSql && msg.interpretRecommend && (
                   <div className="animate-fade-in-up w-full mt-4">
-                    {/* Tabs */}
                     <div className="flex border-b border-border mb-5 gap-6">
                       <button 
                         onClick={() => setActiveTab('f1')}
@@ -362,10 +426,8 @@ const ConversationArea = () => {
                       </button>
                     </div>
 
-                    {/* Content Area */}
                     {activeTab === 'f1' && (
                       <div className="space-y-4">
-                        {/* Data Table Panel */}
                         <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
                           <div className="flex items-center gap-2.5 mb-4">
                             <div className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded">F1</div>
@@ -397,49 +459,62 @@ const ConversationArea = () => {
                           </div>
                         </div>
 
-                        {/* Visualization Panel */}
-                        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
-                          <div className="flex items-center gap-2 mb-6">
-                            <div className="bg-accent/10 p-1 rounded text-accent">
-                              <LineChart className="w-3.5 h-3.5" />
-                            </div>
-                            <h3 className="text-sm font-bold text-accent">Data Visualization</h3>
-                          </div>
+                        {(() => {
+                          const tableData = parseMarkdownTable(msg.executeSql.sql_result);
+                          if (tableData.rows.length === 0) return null;
+
+                          const numericCols = tableData.headers.filter(h => typeof tableData.rows[0][h] === 'number');
+                          const stringCols = tableData.headers.filter(h => typeof tableData.rows[0][h] === 'string');
                           
-                          <div className="h-[250px] w-full">
-                            <ResponsiveContainer width="100%" height="100%">
-                              <BarChart
-                                data={parseMarkdownTable(msg.executeSql.sql_result).rows}
-                                margin={{ top: 10, right: 30, left: 0, bottom: 5 }}
-                              >
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                                <XAxis 
-                                  dataKey={parseMarkdownTable(msg.executeSql.sql_result).headers[0]} 
-                                  stroke="hsl(var(--muted-foreground))" 
-                                  tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}}
-                                  axisLine={{stroke: 'hsl(var(--border))'}}
-                                />
-                                <YAxis 
-                                  stroke="hsl(var(--muted-foreground))" 
-                                  tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}}
-                                  axisLine={false}
-                                  tickLine={false}
-                                  tickFormatter={(val) => formatCompact(val)}
-                                />
-                                <RechartsTooltip 
-                                  cursor={{fill: 'hsl(var(--muted))', opacity: 0.4}}
-                                  contentStyle={{backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: '8px', fontSize: '13px'}}
-                                  itemStyle={{color: 'hsl(var(--accent))'}}
-                                />
-                                <Bar 
-                                  dataKey={parseMarkdownTable(msg.executeSql.sql_result).headers[3] || 'Profit_Drop'} 
-                                  fill="hsl(var(--accent))" 
-                                  radius={[4, 4, 0, 0]} 
-                                />
-                              </BarChart>
-                            </ResponsiveContainer>
-                          </div>
-                        </div>
+                          // Heuristic: use second string column if available (e.g. Brand Name instead of Store Code)
+                          const xAxisKey = stringCols.length > 1 ? stringCols[1] : (stringCols[0] || tableData.headers[0]);
+                          const yAxisKey = numericCols.length > 0 ? numericCols[numericCols.length - 1] : tableData.headers[tableData.headers.length - 1];
+
+                          return (
+                            <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+                              <div className="flex items-center gap-2 mb-6">
+                                <div className="bg-accent/10 p-1 rounded text-accent">
+                                  <LineChart className="w-3.5 h-3.5" />
+                                </div>
+                                <h3 className="text-sm font-bold text-accent">Data Visualization</h3>
+                              </div>
+                              
+                              <div className="h-[250px] w-full">
+                                <ResponsiveContainer width="100%" height="100%">
+                                  <BarChart
+                                    data={tableData.rows}
+                                    margin={{ top: 10, right: 30, left: 0, bottom: 5 }}
+                                  >
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                                    <XAxis 
+                                      dataKey={xAxisKey} 
+                                      stroke="hsl(var(--muted-foreground))" 
+                                      tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}}
+                                      axisLine={{stroke: 'hsl(var(--border))'}}
+                                    />
+                                    <YAxis 
+                                      stroke="hsl(var(--muted-foreground))" 
+                                      tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}}
+                                      axisLine={false}
+                                      tickLine={false}
+                                      tickFormatter={(val) => formatCompact(val)}
+                                    />
+                                    <RechartsTooltip 
+                                      cursor={{fill: 'hsl(var(--muted))', opacity: 0.4}}
+                                      contentStyle={{backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: '8px', fontSize: '13px'}}
+                                      itemStyle={{color: 'hsl(var(--accent))'}}
+                                    />
+                                    <Bar 
+                                      dataKey={yAxisKey} 
+                                      fill="hsl(var(--accent))" 
+                                      radius={[4, 4, 0, 0]} 
+                                    />
+                                  </BarChart>
+                                </ResponsiveContainer>
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
 
@@ -461,7 +536,7 @@ const ConversationArea = () => {
                         </div>
 
                         <p className="text-foreground/90 leading-relaxed mb-6 text-[14px]">
-                          {msg.interpretRecommend.summary}
+                          {msg.interpretRecommend.summary || msg.interpretRecommend}
                         </p>
 
                         <div className="flex items-center gap-2 mb-4">
@@ -470,7 +545,7 @@ const ConversationArea = () => {
                         </div>
 
                         <div className="space-y-3">
-                          {msg.interpretRecommend.actions.split('\n').map((action: string, i: number) => {
+                          {(msg.interpretRecommend.actions || "").split('\n').map((action: string, i: number) => {
                             if (!action.trim()) return null;
                             const isNumbered = /^\d+\./.test(action.trim());
                             const text = isNumbered ? action.replace(/^\d+\.\s*/, '') : action;
@@ -501,7 +576,6 @@ const ConversationArea = () => {
         <div ref={messagesEndRef} className="h-4" />
       </div>
 
-      {/* Input Bar */}
       <div className="p-4 bg-card border-t border-border shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)] z-10">
         <div className="max-w-4xl mx-auto relative">
           <div className="relative flex items-center bg-background border border-input rounded-xl shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-accent focus-within:border-accent transition-all">
@@ -518,7 +592,7 @@ const ConversationArea = () => {
               className="flex-1 py-4 px-2 bg-transparent text-[15px] outline-none text-foreground placeholder:text-muted-foreground disabled:opacity-50"
             />
             <button 
-              onClick={handleSendMessage}
+              onClick={() => handleSendMessage()}
               disabled={isStreaming || !inputText.trim()}
               className="p-4 m-1 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90 transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
