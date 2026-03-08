@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useAuth, UserRole } from "@/contexts/AuthContext";
+import perceivalogo from "@/assets/perceiva-logo.png";
 
 const MOCK_CREDENTIALS: { email: string; password: string; role: UserRole }[] = [
   { email: "suresh@perceiva.com", password: "Perceiva@2026", role: "hq" },
