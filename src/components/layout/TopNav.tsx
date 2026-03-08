@@ -3,6 +3,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Sun, Moon, Bell, ChevronDown, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
+import perceivalogo from "@/assets/perceiva-logo.png";
 
 interface TopNavProps {
   onToggleSidebar: () => void;
