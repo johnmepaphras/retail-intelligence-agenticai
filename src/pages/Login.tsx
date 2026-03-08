@@ -82,9 +82,7 @@ const Login = () => {
         >
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-xl perceiva-gradient flex items-center justify-center">
-              <span className="text-lg font-bold text-white">P</span>
-            </div>
+            <img src={perceivalogo} alt="Perceiva" className="w-10 h-10" />
             <div>
               <h2 className="text-lg font-bold text-foreground">Perceiva</h2>
               <p className="text-[10px] text-muted-foreground">Retail Intelligence</p>
