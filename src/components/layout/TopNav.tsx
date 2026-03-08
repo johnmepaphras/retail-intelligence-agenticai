@@ -3,6 +3,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Sun, Moon, Bell, ChevronDown, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
+import perceivalogo from "@/assets/perceiva-logo.png";
 
 interface TopNavProps {
   onToggleSidebar: () => void;
@@ -24,9 +25,7 @@ const TopNav = ({ onToggleSidebar }: TopNavProps) => {
           </svg>
         </button>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg perceiva-gradient flex items-center justify-center">
-            <span className="text-sm font-bold text-white">P</span>
-          </div>
+          <img src={perceivalogo} alt="Perceiva" className="w-8 h-8" />
           <div className="hidden sm:block">
             <h1 className="text-base font-bold text-foreground leading-none tracking-tight">Perceiva</h1>
             <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Retail Intelligence</p>
