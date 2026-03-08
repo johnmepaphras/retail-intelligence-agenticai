@@ -61,9 +61,7 @@ const Login = () => {
 
         <div className="relative z-10 text-center px-12">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="w-16 h-16 rounded-2xl perceiva-gradient flex items-center justify-center mx-auto mb-6 shadow-lg shadow-accent/20">
-              <span className="text-2xl font-bold text-white">P</span>
-            </div>
+            <img src={perceivalogo} alt="Perceiva" className="w-16 h-16 mx-auto mb-6" />
             <h1 className="text-3xl font-bold text-white tracking-tight mb-3">Perceiva</h1>
             <p className="text-base text-white/60 font-medium">Perceive Patterns. Act with Precision.</p>
             <div className="mt-8 flex items-center justify-center gap-2">
